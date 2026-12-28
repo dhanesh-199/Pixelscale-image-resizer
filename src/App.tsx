@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
@@ -52,11 +52,15 @@ function RouteFallback() {
   );
 }
 
+const isGitHubPages =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io');
+const AppRouter = isGitHubPages ? HashRouter : BrowserRouter;
+
 export default function App() {
   return (
     <ErrorBoundary>
       <AppProvider>
-        <BrowserRouter>
+        <AppRouter>
           <Layout>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
@@ -167,7 +171,7 @@ export default function App() {
               </Routes>
             </Suspense>
           </Layout>
-        </BrowserRouter>
+        </AppRouter>
       </AppProvider>
     </ErrorBoundary>
   );

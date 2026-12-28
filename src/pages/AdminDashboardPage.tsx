@@ -37,7 +37,13 @@ import {
 import { SeoHead } from '../components/SeoHead';
 import { useAppContext } from '../context/AppContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { ALL_TOOLS, DEFAULT_BLOG_POSTS, DEFAULT_FAQS, DEFAULT_PAGE_META } from '../lib/defaults';
+import {
+  ALL_TOOLS,
+  BLOG_IMG_COMPRESSION,
+  DEFAULT_BLOG_POSTS,
+  DEFAULT_FAQS,
+  DEFAULT_PAGE_META,
+} from '../lib/defaults';
 import type {
   AnalyticsEventRecord,
   BlogCategory,
@@ -82,7 +88,7 @@ export function AdminDashboardPage() {
     excerpt: '',
     content: '',
     category: 'Resizing' as BlogCategory,
-    coverImage: '/src/assets/images/blog_compression_guide_1798455763824.jpg',
+    coverImage: BLOG_IMG_COMPRESSION,
     altText: '',
     authorName: 'PixelScale Editorial',
     readTimeMinutes: 4,
@@ -329,7 +335,7 @@ export function AdminDashboardPage() {
       excerpt: (postForm.excerpt.trim() || postForm.title.trim()).slice(0, 320),
       content: postForm.content.trim().slice(0, 30000),
       category: postForm.category,
-      coverImage: postForm.coverImage.trim() || '/src/assets/images/blog_compression_guide_1798455763824.jpg',
+      coverImage: postForm.coverImage.trim() || BLOG_IMG_COMPRESSION,
       altText: (postForm.altText.trim() || postForm.title.trim()).slice(0, 200),
       authorName: (postForm.authorName.trim() || 'PixelScale Editorial').slice(0, 80),
       readTimeMinutes: Math.max(1, Math.min(60, Math.round(postForm.readTimeMinutes || 4))),
@@ -357,7 +363,7 @@ export function AdminDashboardPage() {
         excerpt: '',
         content: '',
         category: 'Resizing',
-        coverImage: '/src/assets/images/blog_compression_guide_1798455763824.jpg',
+        coverImage: BLOG_IMG_COMPRESSION,
         altText: '',
         authorName: 'PixelScale Editorial',
         readTimeMinutes: 4,

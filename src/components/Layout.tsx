@@ -180,9 +180,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="mt-12 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} {settings.brandName}. All rights reserved.</p>
             <div className="flex items-center gap-4">
-              <a href="/sitemap.xml" className="hover:text-slate-900 transition-colors">Sitemap</a>
+              <a href={`${import.meta.env.BASE_URL}sitemap.xml`} className="hover:text-slate-900 transition-colors">Sitemap</a>
               <span aria-hidden="true">·</span>
-              <a href="/robots.txt" className="hover:text-slate-900 transition-colors">Robots</a>
+              <a href={`${import.meta.env.BASE_URL}robots.txt`} className="hover:text-slate-900 transition-colors">Robots</a>
               <span aria-hidden="true">·</span>
               <a href={`mailto:${settings.supportEmail}`} className="hover:text-slate-900 transition-colors">
                 {settings.supportEmail}

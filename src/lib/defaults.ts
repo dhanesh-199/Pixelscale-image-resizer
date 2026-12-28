@@ -1,10 +1,15 @@
 import type { BlogPost, FaqItem, PageMetaItem, SiteSettings, ToolDefinition } from './types';
+import heroCreativeStudio from '../assets/images/hero_creative_studio_1798455763455.jpg';
+import sampleComparisonPhoto from '../assets/images/sample_comparison_photo_1798455765320.jpg';
+import blogCompressionGuide from '../assets/images/blog_compression_guide_1798455763824.jpg';
+import blogWebpFormats from '../assets/images/blog_webp_formats_1798455764233.jpg';
+import blogSocialDimensions from '../assets/images/blog_social_dimensions_1798455765710.jpg';
 
-export const HERO_IMAGE = '/src/assets/images/hero_creative_studio_1798455763455.jpg';
-export const SAMPLE_IMAGE = '/src/assets/images/sample_comparison_photo_1798455765320.jpg';
-export const BLOG_IMG_COMPRESSION = '/src/assets/images/blog_compression_guide_1798455763824.jpg';
-export const BLOG_IMG_WEBP = '/src/assets/images/blog_webp_formats_1798455764233.jpg';
-export const BLOG_IMG_SOCIAL = '/src/assets/images/blog_social_dimensions_1798455765710.jpg';
+export const HERO_IMAGE = heroCreativeStudio;
+export const SAMPLE_IMAGE = sampleComparisonPhoto;
+export const BLOG_IMG_COMPRESSION = blogCompressionGuide;
+export const BLOG_IMG_WEBP = blogWebpFormats;
+export const BLOG_IMG_SOCIAL = blogSocialDimensions;
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   brandName: 'PixelScale',
