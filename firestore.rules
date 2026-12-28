@@ -1,0 +1,294 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 120 && slug.matches('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 200 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidToolId(toolId) {
+      return toolId is string && toolId.size() >= 2 && toolId.size() <= 64 && toolId.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidUrlOrPath(url) {
+      return url is string && url.size() >= 1 && url.size() <= 500
+        && (url.matches('^https://.*') || url.matches('^http://.*') || url.matches('^/.*'));
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'rajeshkolhe628@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (
+          isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['admin', 'super_admin']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'excerpt', 'content', 'category',
+          'coverImage', 'altText', 'authorName', 'readTimeMinutes',
+          'metaTitle', 'metaDescription', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'category',
+          'coverImage', 'altText', 'authorName', 'readTimeMinutes',
+          'metaTitle', 'metaDescription', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && isValidSlug(data.slug)
+        && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 320
+        && data.content is string && data.content.size() >= 20 && data.content.size() <= 30000
+        && data.category in ['Resizing', 'Compression', 'Formats', 'SEO & Speed', 'Tutorials']
+        && isValidUrlOrPath(data.coverImage)
+        && data.altText is string && data.altText.size() >= 2 && data.altText.size() <= 200
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80
+        && data.readTimeMinutes is int && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 60
+        && data.metaTitle is string && data.metaTitle.size() >= 2 && data.metaTitle.size() <= 120
+        && data.metaDescription is string && data.metaDescription.size() >= 10 && data.metaDescription.size() <= 220
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFaqItem(data) {
+      return data.keys().hasAll(['question', 'answer', 'category', 'order', 'visible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['question', 'answer', 'category', 'order', 'visible', 'createdAt', 'updatedAt'])
+        && data.question is string && data.question.size() >= 5 && data.question.size() <= 240
+        && data.answer is string && data.answer.size() >= 10 && data.answer.size() <= 2000
+        && data.category in ['General', 'Privacy', 'Formats', 'Performance', 'Bulk Tools']
+        && data.order is int && data.order >= 0 && data.order <= 1000
+        && data.visible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && isValidEmail(data.email)
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 4000
+        && data.status in ['new', 'read', 'replied', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'brandName', 'tagline', 'supportEmail', 'gaMeasurementId',
+          'gscVerificationCode', 'adsEnabled', 'adsenseClientId',
+          'homeAdSlot', 'toolAdSlot', 'blogAdSlot', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'tagline', 'supportEmail', 'gaMeasurementId',
+          'gscVerificationCode', 'adsEnabled', 'adsenseClientId',
+          'homeAdSlot', 'toolAdSlot', 'blogAdSlot', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 60
+        && data.tagline is string && data.tagline.size() >= 4 && data.tagline.size() <= 160
+        && isValidEmail(data.supportEmail)
+        && data.gaMeasurementId is string && data.gaMeasurementId.size() <= 40
+        && data.gscVerificationCode is string && data.gscVerificationCode.size() <= 120
+        && data.adsEnabled is bool
+        && data.adsenseClientId is string && data.adsenseClientId.size() <= 60
+        && data.homeAdSlot is string && data.homeAdSlot.size() <= 40
+        && data.toolAdSlot is string && data.toolAdSlot.size() <= 40
+        && data.blogAdSlot is string && data.blogAdSlot.size() <= 40
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPageMeta(data) {
+      return data.keys().hasAll(['path', 'title', 'description', 'enabled', 'updatedAt'])
+        && data.keys().hasOnly(['path', 'title', 'description', 'enabled', 'updatedAt'])
+        && data.path is string && data.path.size() >= 1 && data.path.size() <= 120 && data.path.matches('^/.*')
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 240
+        && data.enabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll(['eventType', 'toolId', 'deviceCategory', 'createdAt'])
+        && data.keys().hasOnly(['eventType', 'toolId', 'deviceCategory', 'createdAt'])
+        && data.eventType in ['page_view', 'image_upload', 'resize_complete', 'download_click']
+        && isValidToolId(data.toolId)
+        && data.deviceCategory in ['desktop', 'tablet', 'mobile']
+        && data.createdAt is timestamp;
+    }
+
+    // Startup connectivity check document
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+    }
+
+    // Admin roster (RBAC source of truth)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && isAdmin()
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isValidId(adminUid) && isAdmin() && adminUid != request.auth.uid;
+    }
+
+    // Blog posts (public reads only published posts)
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(postId)
+        && isValidBlogPost(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(postId)
+        && isValidBlogPost(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'excerpt', 'content', 'category',
+          'coverImage', 'altText', 'authorName', 'readTimeMinutes',
+          'metaTitle', 'metaDescription', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // FAQs (public reads only visible items)
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId) && (existing().visible == true || isAdmin());
+      allow list: if existing().visible == true || isAdmin();
+      allow create: if isValidId(faqId)
+        && isValidFaqItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(faqId)
+        && isValidFaqItem(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'question', 'answer', 'category', 'order', 'visible', 'updatedAt'
+        ]);
+      allow delete: if isValidId(faqId) && isAdmin();
+    }
+
+    // Contact messages (PII isolated; public create only, admin read/manage)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Site settings (public read of general config, admin write)
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'general';
+      allow create: if isValidId(settingId)
+        && settingId == 'general'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(settingId)
+        && settingId == 'general'
+        && isValidSiteSettings(incoming())
+        && isAdmin()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'supportEmail', 'gaMeasurementId',
+          'gscVerificationCode', 'adsEnabled', 'adsenseClientId',
+          'homeAdSlot', 'toolAdSlot', 'blogAdSlot', 'updatedAt'
+        ]);
+    }
+
+    // Page SEO metadata & tool configurations
+    match /pageMeta/{pageKey} {
+      allow get: if isValidId(pageKey);
+      allow list: if true;
+      allow create: if isValidId(pageKey)
+        && isValidPageMeta(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(pageKey)
+        && isValidPageMeta(incoming())
+        && isAdmin()
+        && incoming().path == existing().path
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'enabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(pageKey) && isAdmin();
+    }
+
+    // Anonymous analytics events (public create, admin-only read/delete)
+    match /analyticsEvents/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId)
+        && isValidAnalyticsEvent(incoming())
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+  }
+}

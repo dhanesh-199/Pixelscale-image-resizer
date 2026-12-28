@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account granted access to the PixelScale admin dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "super_admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "SEO-optimized editorial article about image resizing, compression, and formats.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 30000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Resizing", "Compression", "Formats", "SEO & Speed", "Tutorials"]
+        },
+        "coverImage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "readTimeMinutes": {
+          "type": "integer"
+        },
+        "metaTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "metaDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 220
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "excerpt",
+        "content",
+        "category",
+        "coverImage",
+        "altText",
+        "authorName",
+        "readTimeMinutes",
+        "metaTitle",
+        "metaDescription",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question displayed on the FAQ page and structured JSON-LD schema.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["General", "Privacy", "Formats", "Performance", "Bulk Tools"]
+        },
+        "order": {
+          "type": "integer"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["question", "answer", "category", "order", "visible", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public contact form inquiry stored securely for admin review.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "replied", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration including analytics, Search Console verification, and ad slots.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "supportEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "gaMeasurementId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "gscVerificationCode": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "adsEnabled": {
+          "type": "boolean"
+        },
+        "adsenseClientId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "homeAdSlot": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "toolAdSlot": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "blogAdSlot": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "supportEmail",
+        "gaMeasurementId",
+        "gscVerificationCode",
+        "adsEnabled",
+        "adsenseClientId",
+        "homeAdSlot",
+        "toolAdSlot",
+        "blogAdSlot",
+        "updatedAt"
+      ]
+    },
+    "PageMeta": {
+      "title": "PageMeta",
+      "description": "Per-page SEO metadata and tool enable/disable configuration.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["path", "title", "description", "enabled", "updatedAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Anonymous tool usage and interaction event recorded for the admin analytics overview.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "image_upload", "resize_complete", "download_click"]
+        },
+        "toolId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "deviceCategory": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventType", "toolId", "deviceCategory", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts for role-based dashboard access."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Published and draft blog posts managed from the admin dashboard."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "FAQ items shown publicly and rendered into FAQPage JSON-LD schema."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "PII-isolated contact form submissions readable only by admins."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable general site settings writable only by admins."
+    },
+    "/pageMeta/{pageKey}": {
+      "schema": { "$ref": "#/entities/PageMeta" },
+      "description": "Per-page SEO metadata and tool toggles writable only by admins."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Write-only anonymous usage events readable only by admins."
+    }
+  }
+}

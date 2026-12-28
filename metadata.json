@@ -1,0 +1,6 @@
+{
+  "name": "PixelScale – Image Resizer & Optimization Suite",
+  "description": "Fast, private, browser-based image resizer, compressor, converter, cropper, and bulk optimizer with built-in SEO tools, blog CMS, and Firebase admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
